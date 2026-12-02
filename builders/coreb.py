@@ -3,7 +3,7 @@
 import argparse
 from collections import defaultdict
 from pathlib import Path
-from common import read_jsonl, write_jsonl, write_json, configure_cache
+from common import write_jsonl, write_json, configure_cache
 TASKS = ("text2code", "code2code", "code2text")
 INSTRUCTIONS = {
     "text2code": "Given a programming problem description, retrieve code that solves it",
@@ -12,23 +12,45 @@ INSTRUCTIONS = {
 }
 
 
+def read_part(base, part, required=()):
+    import pandas as pd
+    files = sorted(base.glob(f"{part}-*.parquet"))
+    if not files:
+        raise FileNotFoundError(f"No {part}-*.parquet in {base}")
+    frame = pd.concat([pd.read_parquet(p) for p in files], ignore_index=True)
+    missing = set(required) - set(frame.columns)
+    if missing:
+        raise ValueError(f"{part}: missing columns {sorted(missing)}; found {list(frame.columns)}")
+    return frame
+
+
 def load_version(root, version):
     base = Path(root) / version
     corpora = {}
     for kind in ("code", "text"):
-        corpora[kind] = {str(r[kind + "_id"]): dict(r, doc_id=str(r[kind + "_id"]), text=r[kind])
-                         for r in read_jsonl(base / "corpus" / f"{kind}_corpus.jsonl")}
+        frame = read_part(base, f"{kind}_corpus")
+        id_col = next((c for c in (kind + "_id", "doc_id", "_id", "id", "corpus-id") if c in frame), None)
+        text_col = next((c for c in (kind, "text", "code", "content") if c in frame), None)
+        if id_col is None or text_col is None:
+            raise ValueError(f"{kind}_corpus requires an ID and text/code column; found {list(frame.columns)}")
+        if frame[[id_col, text_col]].isna().any().any():
+            raise ValueError(f"{kind}_corpus contains null IDs/text")
+        corpora[kind] = {str(i): {"text": t} for i, t in frame[[id_col, text_col]].itertuples(index=False, name=None)}
+        if any(not isinstance(r["text"], str) for r in corpora[kind].values()):
+            raise ValueError(f"{kind}_corpus text/code values must be strings")
     tasks = {}
     for task in TASKS:
-        prefix = base / "tasks" / task / task
-        # c2t_match rows carry the query text in `code` (anchor code paired with one text; graded by qrels as usual)
-        queries = [r if "query" in r else dict(r, query=r["code"]) for r in read_jsonl(str(prefix) + "_queries.jsonl")]
+        qframe = read_part(base, f"{task}_queries", ("query_id", "query"))
+        if qframe[["query_id", "query"]].isna().any().any():
+            raise ValueError(f"{task}: null query IDs/text")
+        queries = qframe.to_dict("records")
         docs = corpora["text" if task == "code2text" else "code"]
+        qids = {str(q["query_id"]) for q in queries}
         rel = defaultdict(dict)
-        for r in read_jsonl(str(prefix) + "_qrels.jsonl"):
+        for r in read_part(base, f"{task}_qrels", ("query_id", "doc_id", "relevance")).to_dict("records"):
             q, d = str(r["query_id"]), str(r["doc_id"])
-            if d not in docs:
-                raise ValueError(f"{version}/{task}: missing qrels doc {d}")
+            if d not in docs or q not in qids:
+                raise ValueError(f"{version}/{task}: unknown qrels query/doc {q}/{d}")
             rel[q][d] = float(r["relevance"])
         tasks[task] = (queries, docs, dict(rel))
     return tasks
@@ -49,7 +71,7 @@ def build_eval(root, version, out_src):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--src", required=True, help="Root containing the version directory")
-    ap.add_argument("--version", default="v202603_v2")
+    ap.add_argument("--version", default="release_v2603")
     ap.add_argument("--out", required=True)
     ap.add_argument("--cache_dir")
     args = ap.parse_args()

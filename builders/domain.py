@@ -186,14 +186,12 @@ def main():
     ap.add_argument("--cache_dir", help="Hugging Face cache directory")
     args = ap.parse_args()
     configure_cache(args.cache_dir)
-    # Paper RTEB/CURE lengths: ref/eval_inventory.md:85 (8192/8192).
-    # Other families retain 1024 doc / 512 query reference defaults; see
-    # inventory lines 98-102 (Struct-IR), 109 (STaRK), 117-118 (CoREB).
-    # Explicit CLI lengths override these family defaults.
+    # Released RTEB/CURE/Struct-IR use 8192 document and query tokens.
+    # Generic STaRK/CoREB use 1024/512; explicit CLI lengths override defaults.
     if args.max_length is None:
-        args.max_length = 8192 if args.family in ("rteb", "mteb_cure") else 1024
+        args.max_length = 8192 if args.family in ("rteb", "mteb_cure", "structir") else 1024
     if args.query_max_length is None:
-        args.query_max_length = 8192 if args.family in ("rteb", "mteb_cure") else 512
+        args.query_max_length = 8192 if args.family in ("rteb", "mteb_cure", "structir") else 512
     if os.path.exists(os.path.join(args.out, "run.trec")):
         raise SystemExit(f"{args.out} already built")
     if args.family == "structir" and not args.distractors:
