@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Instinct evaluation downloads and results
+data/
+data-from-source/
+outputs/
