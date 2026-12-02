@@ -3,6 +3,8 @@
 [![arXiv](https://img.shields.io/badge/arXiv-2612.00868-b31b1b.svg)](https://arxiv.org/abs/2612.00868)
 [![Models](https://img.shields.io/badge/🤗_Models-ZooWork--Instinct--Reranker-yellow)](https://huggingface.co/collections/srpone/zoowork-instinct-reranker-6afa7412c0f1dc548bbf02be)
 [![Eval data](https://img.shields.io/badge/🤗_Eval_data-instinct--reranker--eval-yellow)](https://huggingface.co/datasets/srpone/zoowork-instinct-reranker-eval)
+[![PyPI](https://img.shields.io/pypi/v/instinct-reranker.svg)](https://pypi.org/project/instinct-reranker/)
+[![Downloads](https://static.pepy.tech/badge/instinct-reranker/month)](https://pepy.tech/project/instinct-reranker)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![ZooWork](https://img.shields.io/badge/ZooWork-zoowork.ai-ff6a00)](https://zoowork.ai/)
@@ -67,6 +69,8 @@ baseline interfaces and token budgets follow their paper protocols (Qwen uses 8,
 From the repository root, with Python 3.10+:
 
 ```bash
+pip install instinct-reranker  # scorer only
+# or from a clone, for eval/ and builders/:
 pip install -e .
 pip install -e '.[eval]'        # evaluation data, metrics, progress support
 pip install -e '.[eval,vllm]'   # optional stock vLLM backend
