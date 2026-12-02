@@ -156,19 +156,19 @@ Record the checked sample, model/retriever versions, and score/metric deltas her
 
 ### Route B: Start from the source datasets
 
-[builders/README.md](builders/README.md) reserves the source-builder handoff; builder implementations are pending.
-Rebuild the same JSONL/TREC layout under `DATA/<family>/<set>/`, preserving official qrels and task instructions.
-Use `jina-embeddings-v5-text-small` for BEIR and the domain families (Struct-IR: all gold plus 30 highest-scoring non-gold distractors),
-the official `Qwen3-Embedding-0.6B` MTEB run for the ten MTEB-R tasks, and BM25 (k1=0.9, b=0.4) on original BRIGHT queries with excluded IDs removed.
-ShopRank needs no retriever: use all products appearing in each query's pairs.
-Then run the same scorer and table pipeline:
+Follow the [source-builder quick start](builders/README.md#quick-start) to download
+all sources and run first-stage retrieval, including the pinned official Qwen
+MTEB-R evaluation. The driver writes `data-from-source/<family>/<set>/`:
 
 ```bash
+SRC=sources OUT=data-from-source bash builders/build_eval_set.sh
 MODEL=srpone/zoowork-instinct-reranker-0.8b DATA=data-from-source \
   OUT=outputs/source-0.8b DOWNLOAD=0 bash eval/run_all.sh
 ```
 
-Numbers may drift slightly with retriever versions, corpus rendering, or retrieval implementation; Route A fixes the candidate pools.
+See the builder guide for family selection, dependencies, licences, GPU and disk
+requirements. Runtime/model revisions can affect numeric ties; Route A provides
+the exact released candidate pools.
 
 ## Citation
 
