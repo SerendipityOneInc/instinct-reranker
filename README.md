@@ -4,7 +4,7 @@
 [![Models](https://img.shields.io/badge/🤗_Models-ZooWork--Instinct--Reranker-yellow)](https://huggingface.co/collections/srpone/zoowork-instinct-reranker-6afa7412c0f1dc548bbf02be)
 [![Eval data](https://img.shields.io/badge/🤗_Eval_data-instinct--reranker--eval-yellow)](https://huggingface.co/datasets/srpone/zoowork-instinct-reranker-eval)
 [![PyPI](https://img.shields.io/pypi/v/instinct-reranker.svg)](https://pypi.org/project/instinct-reranker/)
-[![Downloads](https://static.pepy.tech/badge/instinct-reranker/month)](https://pepy.tech/project/instinct-reranker)
+[![Downloads](https://img.shields.io/pepy/dt/instinct-reranker?label=downloads)](https://pepy.tech/project/instinct-reranker)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![ZooWork](https://img.shields.io/badge/ZooWork-zoowork.ai-ff6a00)](https://zoowork.ai/)
