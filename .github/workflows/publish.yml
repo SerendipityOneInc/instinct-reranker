@@ -8,6 +8,11 @@ on:
     types: [published]
   workflow_dispatch:
 
+# Default for every job: read-only checkout. The publish job overrides this with
+# the id-token: write it needs for PyPI trusted publishing.
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
